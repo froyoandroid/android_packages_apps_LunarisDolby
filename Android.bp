@@ -13,6 +13,12 @@ android_app {
     resource_dirs: ["res"],
     certificate: "platform",
     platform_apis: true,
+
+    optimize: {
+        enabled: true,
+        shrink_resources: true,
+        proguard_flags_files: ["proguard.flags"],
+    },
     system_ext_specific: true,
     privileged: true,
 
@@ -25,11 +31,9 @@ android_app {
         "androidx.compose.material_material-icons-extended",
         "androidx.compose.runtime_runtime",
         "androidx.compose.ui_ui",
-        "androidx.compose.ui_ui-tooling-preview",
         "androidx.lifecycle_lifecycle-runtime-compose",
         "androidx.lifecycle_lifecycle-viewmodel-compose",
         "androidx.navigation_navigation-compose",
-        "com.google.android.material_material",
         "kotlinx-coroutines-android",
         "kotlinx-coroutines-core",
     ],
