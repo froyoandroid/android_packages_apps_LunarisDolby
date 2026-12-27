@@ -10,10 +10,12 @@ import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import org.lunaris.dolby.R
 import org.lunaris.dolby.data.DolbyRepository
+import org.lunaris.dolby.service.DolbyEffectService
 
 class DolbyTileService : TileService() {
 
-    private val repository by lazy { DolbyRepository(applicationContext) }
+    private val repositoryDelegate = lazy { DolbyRepository(applicationContext) }
+    private val repository by repositoryDelegate
 
     override fun onStartListening() {
         super.onStartListening()
@@ -24,7 +26,13 @@ class DolbyTileService : TileService() {
         super.onClick()
         val enabled = repository.getDolbyEnabled()
         repository.setDolbyEnabled(!enabled)
+        if (enabled) DolbyEffectService.stop(this) else DolbyEffectService.start(this)
         updateTile()
+    }
+
+    override fun onDestroy() {
+        if (repositoryDelegate.isInitialized()) repository.close()
+        super.onDestroy()
     }
 
     private fun updateTile() {
@@ -33,7 +41,7 @@ class DolbyTileService : TileService() {
             state = if (enabled) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
             subtitle = getProfileName()
             stateDescription = getString(
-                if (enabled) R.string.dolby_tile_state_on else R.string.dolby_tile_state_off
+                if (enabled) R.string.generic_on else R.string.generic_off
             )
             updateTile()
         }
@@ -46,9 +54,9 @@ class DolbyTileService : TileService() {
         
         return try {
             val index = profileValues.indexOf(profile.toString())
-            if (index != -1) profiles[index] else getString(R.string.dolby_unknown)
+            if (index != -1) profiles[index] else getString(R.string.generic_unknown)
         } catch (e: Exception) {
-            getString(R.string.dolby_unknown)
+            getString(R.string.generic_unknown)
         }
     }
 }

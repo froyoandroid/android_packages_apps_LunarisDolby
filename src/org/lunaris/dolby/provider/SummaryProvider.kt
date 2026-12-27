@@ -10,6 +10,7 @@ package org.lunaris.dolby.provider
 
 import android.content.ContentProvider
 import android.content.ContentValues
+import android.content.Context
 import android.database.Cursor
 import android.net.Uri
 import android.os.Bundle
@@ -56,10 +57,12 @@ class SummaryProvider : ContentProvider() {
 
     private fun getDolbySummary(): String {
         val context = context ?: return ""
-        val repository = DolbyRepository(context)
-        
+        return DolbyRepository(context).use { getDolbySummary(context, it) }
+    }
+
+    private fun getDolbySummary(context: Context, repository: DolbyRepository): String {
         if (!repository.getDolbyEnabled()) {
-            return context.getString(R.string.dolby_off)
+            return context.getString(R.string.generic_off)
         }
         
         val profile = repository.getCurrentProfile()
@@ -68,10 +71,10 @@ class SummaryProvider : ContentProvider() {
         
         return try {
             val index = profileValues.indexOf(profile.toString())
-            val profileName = if (index != -1) profiles[index] else context.getString(R.string.dolby_unknown)
+            val profileName = if (index != -1) profiles[index] else context.getString(R.string.generic_unknown)
             context.getString(R.string.dolby_on_with_profile, profileName)
         } catch (e: Exception) {
-            context.getString(R.string.dolby_on)
+            context.getString(R.string.generic_on)
         }
     }
 }

@@ -13,13 +13,6 @@ android_app {
     resource_dirs: ["res"],
     certificate: "platform",
     platform_apis: true,
-
-    optimize: {
-        enabled: true,
-        shrink: true,
-        optimize: true,
-        shrink_resources: true,
-    },
     system_ext_specific: true,
     privileged: true,
 
@@ -35,9 +28,17 @@ android_app {
         "androidx.lifecycle_lifecycle-runtime-compose",
         "androidx.lifecycle_lifecycle-viewmodel-compose",
         "androidx.navigation_navigation-compose",
+        "com.crdroid.apps.resources",
         "kotlinx-coroutines-android",
         "kotlinx-coroutines-core",
     ],
+
+    optimize: {
+        enabled: true,
+        shrink: true,
+        optimize: true,
+        shrink_resources: true,
+    },
 
     required: [
         "preinstalled-packages-platform-dolby.xml",

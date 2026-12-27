@@ -36,6 +36,7 @@ class AppProfileMonitorService : Service() {
     private var pendingSwitchRunnable: Runnable? = null
     private var hasOriginalProfile = false
     private var lastProfileChangeTime: Long = 0
+    private var lastEventQueryTime: Long = 0
 
     private val checkForegroundAppRunnable = object : Runnable {
         override fun run() {
@@ -59,7 +60,10 @@ class AppProfileMonitorService : Service() {
                 captureOriginalProfile()
                 startMonitoring()
             }
-            ACTION_STOP_MONITORING -> stopMonitoring()
+            ACTION_STOP_MONITORING -> {
+                stopMonitoring()
+                stopSelf(startId)
+            }
             else -> {
                 val prefs = getSharedPreferences("dolby_prefs", Context.MODE_PRIVATE)
                 if (prefs.getBoolean(PREF_MONITORING_ENABLED, false)) {
@@ -127,6 +131,11 @@ class AppProfileMonitorService : Service() {
             
             DolbyConstants.dlog(TAG, "Stopped monitoring foreground app")
         }
+
+        hasOriginalProfile = false
+        originalProfile = -1
+        lastPackageName.set(null)
+        lastEventQueryTime = 0
     }
 
     private fun isHeadphoneConnected(): Boolean {
@@ -229,7 +238,13 @@ class AppProfileMonitorService : Service() {
         val usageStatsManager = getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
         val currentTime = System.currentTimeMillis()
         
-        val usageEvents = usageStatsManager.queryEvents(currentTime - 1000, currentTime)
+        val startTime = if (lastEventQueryTime > 0) {
+            lastEventQueryTime - EVENT_QUERY_OVERLAP
+        } else {
+            currentTime - CHECK_INTERVAL
+        }
+        val usageEvents = usageStatsManager.queryEvents(startTime, currentTime)
+        lastEventQueryTime = currentTime
         val event = UsageEvents.Event()
         
         var lastPackage: String? = null
@@ -278,6 +293,7 @@ class AppProfileMonitorService : Service() {
     companion object {
         private const val TAG = "AppProfileMonitor"
         private const val CHECK_INTERVAL = 2000L
+        private const val EVENT_QUERY_OVERLAP = 500L
         private const val SWITCH_DELAY = 300L
 
         private const val PREF_MONITORING_ENABLED = "app_profile_monitoring_enabled"
